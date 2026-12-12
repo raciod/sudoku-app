@@ -27,4 +27,4 @@ export class HomeMenuComponent {
   // TODO (Ossam): Handle difficulty selection and starting a new game
 }
 
-// hayi ghii
+// hayi ghiii
