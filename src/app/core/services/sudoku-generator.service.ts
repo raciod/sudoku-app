@@ -16,11 +16,256 @@ import { Cell, Difficulty } from '../models/sudoku.models';
   providedIn: 'root',
 })
 export class SudokuGeneratorService {
-  // TODO (Rachid): Implement solveGrid(grid: number[][]): boolean
-  // TODO (Rachid): Implement countSolutions(grid: number[][], limit = 2): number
-  // TODO (Rachid): Implement generateSolvedGrid(): number[][]
-  // TODO (Rachid): Implement generatePuzzle(difficulty: Difficulty): Cell[][]
+  // DONE (Rachid): Implement solveGrid(grid: number[][]): boolean
+  // DONE (Rachid): Implement countSolutions(grid: number[][], limit = 2): number
+  // DONE (Rachid): Implement generateSolvedGrid(): number[][]
+  // DONE (Rachid): Implement generatePuzzle(difficulty: Difficulty): Cell[][]
+
+isValidPlacement(grid: number[][], row: number, col: number, num: number): boolean {
+  // valide les inputs
+  if (grid.length !== 9 || grid.some((r) => r.length !== 9)) {
+    throw new Error('La grille doit être de taille 9x9.');
+  }
+  if (!Number.isInteger(row) || row < 0 || row > 8) {
+    throw new Error(`Index de ligne invalide : ${row} (attendu : entier entre 0 et 8).`);
+  }
+  if (!Number.isInteger(col) || col < 0 || col > 8) {
+    throw new Error(`Index de colonne invalide : ${col} (attendu : entier entre 0 et 8).`);
+  }
+  if (!Number.isInteger(num) || num < 1 || num > 9) {
+    throw new Error(`Valeur invalide : ${num} (attendu : entier entre 1 et 9).`);
+  }
+
+  // 2. verifier avec row
+  for (let i = 0; i < 9; i++) {
+    if (i !== col && grid[row][i] === num) {
+      return false;
+    }
+  }
+
+  // 3. verifier avec col
+  for (let j = 0; j < 9; j++) {
+    if (j !== row && grid[j][col] === num) {
+      return false;
+    }
+  }
+
+  // 4. verifier avec le grid
+  const containerStartRow = Math.floor(row / 3) * 3;
+  const containerStartCol = Math.floor(col / 3) * 3;
+
+  for (let i = containerStartRow; i < containerStartRow + 3; i++) {
+    for (let j = containerStartCol; j < containerStartCol + 3; j++) {
+      if ((i !== row || j !== col) && grid[i][j] === num) {
+        return false;
+      }
+    }
+  }
+
+  // 6. si non en retourne true 
+  return true;
+}
+
+
+solveGrid(grid: number[][]): boolean {
+  // 1. Parcourir la grille pour trouver la première case vide
+  for (let i = 0; i < 9; i++) {
+    for (let j = 0; j < 9; j++) {
+      if (grid[i][j] === 0) {
+        // 2. Essayer les chiffres de 1 à 9
+        for (let k = 1; k <= 9; k++) {
+          if (this.isValidPlacement(grid, i, j, k)) {
+            grid[i][j] = k;
+
+            // 3. Tenter de résoudre récursivement le reste de la grille
+            if (this.solveGrid(grid)) {
+              return true;
+            }
+
+            // 4. Impasse plus loin -> annuler l'essai (backtracking) et tester le chiffre suivant
+            grid[i][j] = 0;
+          }
+        }
+
+        // Aucun chiffre ne fonctionne dans cette case -> demander à l'appel précédent de revenir en arrière
+        return false;
+      }
+    }
+  }
+
+  // 5. Cas de base : aucune case vide restante -> la grille complète est résolue
+  return true;
+}
+
+countSolutions(grid: number[][], limit: number = 2): number {
+  // 1. Valider les entrées de base
+  if (grid.length !== 9 || grid.some((r) => r.length !== 9)) {
+    throw new Error('La grille doit être de taille 9x9.');
+  }
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new Error(`Limite invalide : ${limit} (attendu : entier >= 1).`);
+  }
+
+  // 2. Faire une copie profonde de la grille pour ne jamais modifier l'originale
+  const copy = grid.map((row) => [...row]);
+
+  // 3. Initialiser le compteur de solutions
+  let count = 0;
+
+  // 4. Fonction récursive interne (fléchée pour conserver le bon "this")
+  const backtrack = (): void => {
+    // Arrêt rapide si on a déjà atteint la limite demandée
+    if (count >= limit) {
+      return;
+    }
+
+    // Parcourir la copie pour trouver la première case vide
+    for (let i = 0; i < 9; i++) {
+      for (let j = 0; j < 9; j++) {
+        if (copy[i][j] === 0) {
+          // Essayer les chiffres de 1 à 9
+          for (let k = 1; k <= 9; k++) {
+            if (this.isValidPlacement(copy, i, j, k)) {
+              copy[i][j] = k;
+
+              // Explorer la suite récursivement
+              backtrack();
+
+              // Toujours annuler l'essai (backtracking) pour chercher d'autres solutions
+              copy[i][j] = 0;
+
+              // Arrêter immédiatement si la limite est atteinte
+              if (count >= limit) {
+                return;
+              }
+            }
+          }
+
+          // Ne pas sauter vers la case suivante tant que celle-ci n'a pas été explorée
+          return;
+        }
+      }
+    }
+
+    // Cas de base : aucune case vide restante -> une solution complète trouvée
+    count++;
+  };
+
+  // 5. Lancer la recherche puis retourner le nombre de solutions trouvées
+  backtrack();
+  return count;
+}
+
+  generateSolvedGrid(): number[][] {
+    // 1. Créer une grille 9x9 remplie de 0
+    const grid: number[][] = [];
+    for (let i = 0; i < 9; i++) {
+      grid.push([0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    }
+
+    // 2. Fonction récursive simple pour remplir la grille aléatoirement
+    const fillGrid = (): boolean => {
+      for (let i = 0; i < 9; i++) {
+        for (let j = 0; j < 9; j++) {
+          if (grid[i][j] === 0) {
+            // Mélanger simplement les chiffres de 1 à 9
+            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+
+            for (const num of numbers) {
+              if (this.isValidPlacement(grid, i, j, num)) {
+                grid[i][j] = num;
+
+                // Remplir le reste de la grille
+                if (fillGrid()) {
+                  return true;
+                }
+
+                // Impasse -> annuler l'essai et passer au chiffre suivant
+                grid[i][j] = 0;
+              }
+            }
+
+            // Aucun chiffre ne marche ici -> revenir en arrière
+            return false;
+          }
+        }
+      }
+
+      // Plus aucune case vide -> la grille est complète
+      return true;
+    };
+
+    fillGrid();
+    return grid;
+  }
+
   generatePuzzle(difficulty: Difficulty): Cell[][] {
-    throw new Error(`Not implemented yet for difficulty: ${difficulty}`);
+    // 1. Choisir combien de cases vider selon la difficulté
+    let cellsToRemove = 0;
+    if (difficulty === 'easy') {
+      cellsToRemove = 43; // 38 indices restants (81 - 43)
+    } else if (difficulty === 'medium') {
+      cellsToRemove = 49; // 32 indices restants (81 - 49)
+    } else if (difficulty === 'hard') {
+      cellsToRemove = 57; // 24 indices restants (81 - 57)
+    } else {
+      throw new Error(`Difficulté invalide : ${difficulty}`);
+    }
+
+    // 2. Générer une grille résolue et faire une copie pour retirer des cases
+    const solution = this.generateSolvedGrid();
+    const puzzle = solution.map((row) => [...row]);
+
+    // 3. Lister les 81 positions et les mélanger simplement
+    const positions: { row: number; col: number }[] = [];
+    for (let row = 0; row < 9; row++) {
+      for (let col = 0; col < 9; col++) {
+        positions.push({ row, col });
+      }
+    }
+    positions.sort(() => Math.random() - 0.5);
+
+    // 4. Retirer des cases une par une en gardant une seule solution
+    let removed = 0;
+    for (const pos of positions) {
+      if (removed >= cellsToRemove) {
+        break;
+      }
+
+      const row = pos.row;
+      const col = pos.col;
+
+      // Sauvegarder la valeur avant de vider la case
+      const backup = puzzle[row][col];
+      puzzle[row][col] = 0;
+
+      // Si le puzzle a plus d'une solution, remettre la valeur
+      if (this.countSolutions(puzzle, 2) !== 1) {
+        puzzle[row][col] = backup;
+      } else {
+        removed++;
+      }
+    }
+
+    // 5. Convertir le puzzle et la solution en tableau Cell[][]
+    const board: Cell[][] = [];
+    for (let row = 0; row < 9; row++) {
+      const currentRow: Cell[] = [];
+      for (let col = 0; col < 9; col++) {
+        const value = puzzle[row][col];
+        currentRow.push({
+          row: row,
+          col: col,
+          value: value,
+          solution: solution[row][col],
+          isFixed: value !== 0,
+          isInvalid: false,
+          isHinted: false,
+        });
+      }
+      board.push(currentRow);
+    }
+
+    return board;
   }
 }
