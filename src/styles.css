@@ -1,1 +1,18 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --color-primary: #2563eb;      /* buttons, selected outline */
+  --color-user: #3b82f6;         /* numbers the player types */
+  --color-text: #0f172a;         /* locked clues */
+  --color-bg: #f8fafc;           /* page background */
+  --color-surface: #ffffff;      /* board background */
+  --color-line: #cbd5e1;         /* thin lines between cells */
+  --color-line-strong: #0f172a;  /* thick 3x3 box lines */
+   --color-selected: #dbeafe;
+  --color-related: #eff6ff;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: Inter, system-ui, sans-serif;
+}
