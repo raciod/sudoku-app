@@ -4,6 +4,7 @@ import { GameBoardComponent } from './features/game/game-board.component';
 import { LoadGameComponent } from './features/load-game/load-game.component';
 import { StatsDashboardComponent } from './features/stats/stats-dashboard.component';
 
+
 export const routes: Routes = [
   {
     path: '',
