@@ -5,9 +5,10 @@ A collaborative web-based Sudoku application built with **Angular**, **TypeScrip
 ---
 
 ## Tech Stack & Hosting
-* **Frontend:** Angular (TypeScript, standalone components, Angular Router, CSS)
-* **Backend / API:** Node.js / TypeScript functions under `api/` (configured via `vercel.json`)
-* **Hosting:** Vercel (static SPA build + `/api/*` routes + PR preview deployments)
+
+- **Frontend:** Angular (TypeScript, standalone components, Angular Router, CSS)
+- **Backend / API:** Node.js / TypeScript functions under `api/` (configured via `vercel.json`)
+- **Hosting:** Vercel (static SPA build + `/api/*` routes + PR preview deployments)
 
 ---
 
@@ -39,3 +40,7 @@ sudoku-app/
 ├── README.md
 └── vercel.json
 ```
+
+## Development
+
+This project is built with Angular.
