@@ -12,21 +12,37 @@
  *    `solution`, mark `isHinted = true`, clear `isInvalid = false`, and increment `hintsUsed`.
  * 5. Detect win completion (`isCompleted = true` when all 81 cells are filled and valid).
  */
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { Cell, Difficulty, GameState } from '../models/sudoku.models';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SudokuEngineService {
-  // TODO (Mehdi): Create/hold active GameState (Signals or BehaviorSubject)
-  // TODO (Mehdi): Implement startNewGame(difficulty: Difficulty): void
-  // TODO (Mehdi): Implement loadGame(state: GameState): void
-  // TODO (Mehdi): Implement setCellValue(row: number, col: number, value: number): void
-  // TODO (Mehdi): Implement eraseCell(row: number, col: number): void
-  // TODO (Mehdi): Implement validateBoard(board: Cell[][]): Cell[][]
-  // TODO (Mehdi): Implement applyHint(): void
+  readonly state = signal<GameState | null>(null);
+
+  startNewGame(_difficulty: Difficulty): void {
+    // TODO (Mehdi): Implement startNewGame using SudokuGeneratorService
+  }
+
+  loadGame(state: GameState): void {
+    this.state.set(state);
+  }
+
+  setCellValue(_row: number, _col: number, _value: number): void {
+    // TODO (Mehdi): Implement cell value update + validation
+  }
+
+  eraseCell(_row: number, _col: number): void {
+    // TODO (Mehdi): Implement cell erase
+  }
+
+  validateBoard(board: Cell[][]): Cell[][] {
+    // TODO (Mehdi): Implement row/col/box conflict validation
+    return board;
+  }
+
+  applyHint(): void {
+    // TODO (Mehdi): Implement hint logic
+  }
 }
-
-
-//test
