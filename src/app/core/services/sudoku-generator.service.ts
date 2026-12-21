@@ -167,7 +167,7 @@ countSolutions(grid: number[][], limit: number = 2): number {
         for (let j = 0; j < 9; j++) {
           if (grid[i][j] === 0) {
             // Mélanger simplement les chiffres de 1 à 9
-            const numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - 0.5);
+            const numbers = this.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
 
             for (const num of numbers) {
               if (this.isValidPlacement(grid, i, j, num)) {
@@ -197,15 +197,48 @@ countSolutions(grid: number[][], limit: number = 2): number {
     return grid;
   }
 
+  /** Mélange équitable (Fisher-Yates) : chaque ordre a la même probabilité. */
+  private shuffle<T>(items: T[]): T[] {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }
+
+  /** Compte les indices dans la ligne, la colonne et le bloc 3x3 d'une case. */
+  private countClues(grid: number[][], row: number, col: number) {
+    const boxRow = Math.floor(row / 3) * 3;
+    const boxCol = Math.floor(col / 3) * 3;
+    let inRow = 0;
+    let inCol = 0;
+    let inBox = 0;
+    for (let i = 0; i < 9; i++) {
+      if (grid[row][i] !== 0) inRow++;
+      if (grid[i][col] !== 0) inCol++;
+      if (grid[boxRow + Math.floor(i / 3)][boxCol + (i % 3)] !== 0) inBox++;
+    }
+    return {
+      min: Math.min(inRow, inCol, inBox),
+      max: Math.max(inRow, inCol, inBox),
+      total: inRow + inCol + inBox,
+    };
+  }
+
   generatePuzzle(difficulty: Difficulty): Cell[][] {
     // 1. Choisir combien de cases vider selon la difficulté
+    // et le minimum d'indices à garder dans chaque ligne, colonne et bloc 3x3
     let cellsToRemove = 0;
+    let minPerLine = 0;
     if (difficulty === 'easy') {
-      cellsToRemove = 43; // 38 indices restants (81 - 43)
+      cellsToRemove = 39; // 42 indices restants (81 - 39)
+      minPerLine = 4;
     } else if (difficulty === 'medium') {
       cellsToRemove = 49; // 32 indices restants (81 - 49)
+      minPerLine = 3;
     } else if (difficulty === 'hard') {
       cellsToRemove = 57; // 24 indices restants (81 - 57)
+      minPerLine = 2;
     } else {
       throw new Error(`Difficulté invalide : ${difficulty}`);
     }
@@ -221,17 +254,30 @@ countSolutions(grid: number[][], limit: number = 2): number {
         positions.push({ row, col });
       }
     }
-    positions.sort(() => Math.random() - 0.5);
+    this.shuffle(positions);
 
-    // 4. Retirer des cases une par une en gardant une seule solution
+    // 4. Retirer des cases une par une en gardant une seule solution.
+    // On commence toujours par les lignes les plus remplies pour équilibrer la grille.
     let removed = 0;
-    for (const pos of positions) {
-      if (removed >= cellsToRemove) {
-        break;
+    while (removed < cellsToRemove && positions.length > 0) {
+      let best = 0;
+      let bestCounts = this.countClues(puzzle, positions[0].row, positions[0].col);
+      for (let i = 1; i < positions.length; i++) {
+        const counts = this.countClues(puzzle, positions[i].row, positions[i].col);
+        if (
+          counts.max > bestCounts.max ||
+          (counts.max === bestCounts.max && counts.total > bestCounts.total)
+        ) {
+          best = i;
+          bestCounts = counts;
+        }
       }
+      const { row, col } = positions.splice(best, 1)[0];
 
-      const row = pos.row;
-      const col = pos.col;
+      // Garder cette case si sa ligne, sa colonne ou son bloc est déjà au minimum
+      if (bestCounts.min <= minPerLine) {
+        continue;
+      }
 
       // Sauvegarder la valeur avant de vider la case
       const backup = puzzle[row][col];
