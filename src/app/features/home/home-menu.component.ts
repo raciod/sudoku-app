@@ -207,7 +207,7 @@ export class HomeMenuComponent {
   private readonly storage = inject(StorageService);
 
   readonly difficulties: Array<{ value: Difficulty; label: string; clues: string }> = [
-    { value: 'easy', label: 'Easy', clues: '36+ Clues' },
+    { value: 'easy', label: 'Easy', clues: '42 Clues' },
     { value: 'medium', label: 'Medium', clues: '32 Clues' },
     { value: 'hard', label: 'Hard', clues: '24+ Clues' }
   ];
