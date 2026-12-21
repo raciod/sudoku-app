@@ -29,7 +29,7 @@ import { WinOverlayComponent } from './win-overlay.component';
         <header class="status-bar">
           <span>Difficulty: <strong>{{ g.difficulty | titlecase }}</strong></span>
           <span>Time: <strong class="mono">{{ time() }}</strong></span>
-          <span>Mistakes: <strong>{{ g.mistakes }} / {{ maxMistakes }}</strong></span>
+          <span>Mistakes: <strong [class.danger]="g.mistakes >= maxMistakes - 1">{{ g.mistakes }} / {{ maxMistakes }}</strong></span>
           <span>Hints Used: <strong>{{ g.hintsUsed }} / {{ maxHints }}</strong></span>
           <div class="game-actions">
             <button type="button" class="btn small" (click)="pause()">
@@ -55,8 +55,8 @@ import { WinOverlayComponent } from './win-overlay.component';
                 [id]="cellId(cell.row, cell.col)"
                 [attr.aria-label]="cellLabel(cell)"
                 [class.fixed]="cell.isFixed"
-                [class.box-right]="cell.col === 2 || cell.col === 5"
-                [class.box-bottom]="cell.row === 2 || cell.row === 5"
+                [style.grid-row]="gridLine(cell.row)"
+                [style.grid-column]="gridLine(cell.col)"
                 [class.related]="isRelated(cell.row, cell.col)"
                 [class.same-number]="isSameNumber(cell)"
                 [class.hinted]="cell.isHinted"
@@ -77,16 +77,21 @@ import { WinOverlayComponent } from './win-overlay.component';
              Hint also switches off when all hints are used. -->
         <div class="controls">
           @for (n of numbers; track n) {
-            <button type="button" class="btn control" [disabled]="isFinished()" (click)="enterNumber(n)">
+            <button
+              type="button"
+              class="btn control"
+              [disabled]="isFinished() || doneNumbers().includes(n)"
+              (click)="enterNumber(n)"
+            >
               {{ n }}
             </button>
           }
-          <button type="button" class="btn control" [disabled]="isFinished()" (click)="erase()">
+          <button type="button" class="btn control wide" [disabled]="isFinished()" (click)="erase()">
             <app-icon name="erase" /> Erase
           </button>
           <button
             type="button"
-            class="btn control hint"
+            class="btn control wide hint"
             [disabled]="isFinished() || g.hintsUsed >= maxHints"
             (click)="hint()"
           >
@@ -136,12 +141,10 @@ import { WinOverlayComponent } from './win-overlay.component';
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 8px 20px;
+      gap: 8px;
       box-sizing: border-box;
       width: 100%;
-      padding: 10px max(12px, calc((100% - 900px) / 2));
-      border-bottom: 1px solid var(--color-line);
-      background: var(--color-surface);
+      padding: 10px max(12px, calc((100% - 960px) / 2)) 0;
       font-size: 0.9rem;
     }
     .game-actions, .controls {
@@ -151,27 +154,38 @@ import { WinOverlayComponent } from './win-overlay.component';
       justify-content: center;
       gap: 8px;
     }
+    .status-bar > span {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--color-related);
+    }
     .game-actions {
       margin-left: auto;
     }
     .controls {
       padding: 0 12px;
     }
-    @media (max-width: 760px) {
+    @media (max-width: 960px) {
       .game-actions {
         margin: 0;
       }
     }
     /* The board shrinks with the screen, up to 450px */
     .board {
+      /* 9 cells plus 2 narrow empty tracks that separate the 3x3 boxes */
+      --cells: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      --rows: auto auto auto;
       display: grid;
-      grid-template-columns: repeat(9, minmax(0, 1fr));
+      grid-template-columns: var(--cells) 3px var(--cells) 3px var(--cells);
+      grid-template-rows: var(--rows) 3px var(--rows) 3px var(--rows);
+      gap: 3px;
       box-sizing: border-box;
-      width: calc(100% - 24px);
-      max-width: 450px;
-      overflow: hidden;
-      border: 2px solid var(--color-line-strong);
-      border-radius: 6px;
+      width: calc(100% - 16px);
+      max-width: 480px;
+      padding: 9px;
+      border-radius: 22px;
+      background: var(--color-board);
+      box-shadow: var(--shadow);
     }
     .board.concealed {
       visibility: hidden;
@@ -181,23 +195,18 @@ import { WinOverlayComponent } from './win-overlay.component';
       box-sizing: border-box;
       aspect-ratio: 1;
       padding: 0;
-      border: 0 solid var(--color-line);
-      border-width: 0 1px 1px 0;
+      border: none;
+      border-radius: 9px;
       background: var(--color-surface);
-      font-size: clamp(16px, 5vw, 22px);
+      font-size: clamp(17px, 5.2vw, 25px);
+      font-weight: 700;
       color: var(--color-user);
       cursor: pointer;
-    }
-    .cell.box-right {
-      border-right: 2px solid var(--color-line-strong);
-    }
-    .cell.box-bottom {
-      border-bottom: 2px solid var(--color-line-strong);
     }
     /* Order matters: a later rule wins when a cell has several states */
     .cell.fixed {
       color: var(--color-text);
-      font-weight: 700;
+      font-weight: 900;
     }
     .cell.related {
       background: var(--color-related);
@@ -208,10 +217,26 @@ import { WinOverlayComponent } from './win-overlay.component';
     .cell.hinted {
       background: var(--color-hint-bg);
       color: var(--color-hint-text);
+      animation: pop 0.3s;
     }
     .cell.invalid {
       background: var(--color-invalid-bg);
       color: var(--color-invalid);
+      animation: shake 0.3s;
+    }
+    .danger {
+      color: var(--color-invalid);
+    }
+    @keyframes pop {
+      from { transform: scale(0.7); }
+    }
+    @keyframes shake {
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    /* Keep the keyboard outline inside the cell, or the next cells cover it */
+    .cell:focus-visible {
+      outline-offset: -2px;
     }
     .hint-mark {
       position: absolute;
@@ -220,17 +245,40 @@ import { WinOverlayComponent } from './win-overlay.component';
       font-size: 10px;
     }
     .cell.selected {
-      outline: 2px solid var(--color-primary);
-      outline-offset: -2px;
+      outline: 3px solid var(--color-primary);
+      outline-offset: -3px;
     }
     .control {
-      min-width: 40px;
+      min-width: 46px;
       padding: 0 12px;
+      font-size: 1.1rem;
     }
     .control.hint {
       border-color: var(--color-hint);
       background: var(--color-hint-bg);
       color: var(--color-hint-text);
+    }
+    /* Phone: 1-9 on one row, Erase and Hint below, and no icons in the top buttons */
+    @media (max-width: 480px) {
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(18, 1fr);
+        gap: 8px 4px;
+        box-sizing: border-box;
+        width: 100%;
+      }
+      .control {
+        grid-column: span 2;
+        min-width: 0;
+        min-height: 46px;
+        padding: 0;
+      }
+      .control.wide {
+        grid-column: span 9;
+      }
+      .game-actions .btn app-icon {
+        display: none;
+      }
     }
   `],
 })
@@ -253,6 +301,12 @@ export class GameBoardComponent implements OnInit, OnDestroy {
   readonly isGameOver = this.engine.isGameOver;
   /** Won or lost: no more moves. */
   readonly isFinished = computed(() => this.isGameOver() || !!this.game()?.isCompleted);
+
+  /** Numbers already placed correctly 9 times: their buttons switch off. */
+  readonly doneNumbers = computed(() => {
+    const correct = (this.game()?.board.flat() ?? []).filter((c) => c.value === c.solution);
+    return this.numbers.filter((n) => correct.filter((c) => c.value === n).length === 9);
+  });
 
   /** Timer text, for example 04:27. */
   readonly time = computed(() => {
@@ -369,6 +423,11 @@ export class GameBoardComponent implements OnInit, OnDestroy {
   }
 
   // ---------- cell states used by the template ----------
+
+  /** Grid line of a row or column, skipping the empty track after each 3x3 box. */
+  gridLine(index: number): number {
+    return index + Math.floor(index / 3) + 1;
+  }
 
   cellId(row: number, col: number): string {
     return `cell-${row}-${col}`;

@@ -1,59 +1,64 @@
-@import '@fontsource-variable/inter/index.css';
-@import '@fontsource-variable/jetbrains-mono/index.css';
+@import '@fontsource-variable/nunito/index.css';
 
 :root {
   color-scheme: light;
 
-  --color-primary: #2563eb;      /* buttons, selected outline */
-  --color-user: #3b82f6;         /* numbers the player types */
-  --color-text: #0f172a;         /* locked clues */
-  --color-bg: #f8fafc;           /* page background */
-  --color-surface: #ffffff;      /* board background */
-  --color-line: #cbd5e1;         /* thin lines between cells */
-  --color-line-strong: #0f172a;  /* thick 3x3 box lines */
-  --color-selected: #bfdbfe;     /* cells with the same number as the selected one */
-  --color-related: #e8f0fe;      /* same row, column or box */
-  --color-hint: #059669;         /* Hint button */
-  --color-hint-text: #047857;    /* hinted numbers */
-  --color-hint-bg: #d1fae5;
-  --color-invalid: #dc2626;      /* wrong numbers */
-  --color-invalid-bg: #fee2e2;
+  --color-primary: #0f766e;      /* main buttons, selected outline */
+  --color-primary-edge: #0a524d; /* darker bottom edge of main buttons */
+  --color-on-primary: #ffffff;   /* text on main buttons */
+  --color-link: #0f766e;         /* logo and active tab */
+  --color-user: #0f766e;         /* numbers the player types */
+  --color-text: #17312f;         /* locked clues */
+  --color-bg: #fff8ee;           /* page background */
+  --color-surface: #ffffff;      /* cards and cells */
+  --color-board: #bcd8d2;        /* behind the cells */
+  --color-line: #dcd3c4;         /* borders and button edges */
+  --color-selected: #a7e3d8;     /* same number as the selected cell */
+  --color-related: #e3f4f0;      /* same row, column or box */
+  --color-hint: #f59e0b;         /* hints: amber, like a light bulb */
+  --color-hint-text: #92400e;
+  --color-hint-bg: #fef0c3;
+  --color-invalid: #be123c;      /* wrong numbers */
+  --color-invalid-bg: #ffe0e3;
+  --shadow: 0 6px 18px rgb(23 49 47 / 0.08);
 
-  /* Names used by the menu, saved games, statistics and overlay screens */
-  --accent-primary: var(--color-primary);
+  /* Names used by the overlay screens */
   --surface-card: var(--color-surface);
   --border-color: var(--color-line);
-  --danger-color: var(--color-invalid);
-  --text-muted: #64748b;
-  --color-link: #2563eb;         /* active tab */
-  --shadow: 0 1px 3px rgb(15 23 42 / 0.12);
+  --text-muted: #5c6f6c;
 }
 
-/* Dark mode ("Deep Slate"): same names, dark values. ThemeService sets data-theme. */
+/* Dark mode: same names, dark values. ThemeService sets data-theme. */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --color-user: #60a5fa;
-  --color-text: #f8fafc;
-  --color-bg: #0f172a;
-  --color-surface: #1e293b;
-  --color-line: #475569;
-  --color-line-strong: #cbd5e1;
-  --color-selected: #1e40af;
-  --color-related: #263b61;
-  --color-hint-text: #34d399;
-  --color-hint-bg: #064e3b;
-  --color-invalid: #f87171;
-  --color-invalid-bg: #5f1d1d;
-  --text-muted: #a3b1c6;
-  --color-link: #93c5fd;
+  --color-primary: #2dd4bf;
+  --color-primary-edge: #0f8f80;
+  --color-on-primary: #06231f;
+  --color-link: #5eead4;
+  --color-user: #5eead4;
+  --color-text: #f3f7f4;
+  --color-bg: #0d1f22;
+  --color-surface: #19343a;
+  --color-board: #0a171a;
+  --color-line: #35545a;
+  --color-selected: #1c7169;
+  --color-related: #21464b;
+  --color-hint-text: #fcd34d;
+  --color-hint-bg: #553c0c;
+  --color-invalid: #fda4af;
+  --color-invalid-bg: #6b1a30;
+  --shadow: 0 6px 18px rgb(0 0 0 / 0.25);
+  --text-muted: #a5bdb9;
 }
 
 body {
+  min-height: 100vh;
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+  font-family: 'Nunito Variable', Nunito, system-ui, sans-serif;
+  font-weight: 600;
 }
 
 button {
@@ -72,7 +77,8 @@ button {
 
 .page h1 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: 1.7rem;
+  font-weight: 900;
 }
 
 .page p {
@@ -80,58 +86,93 @@ button {
 }
 
 .card {
-  padding: 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
+  padding: 18px;
+  border: 2px solid var(--color-line);
+  border-radius: 20px;
   background: var(--color-surface);
   box-shadow: var(--shadow);
 }
 
 .muted {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 
 /* Times: every digit has the same width, so the timer doesn't jump */
 .mono {
-  font-family: 'JetBrains Mono Variable', monospace;
+  font-variant-numeric: tabular-nums;
 }
 
+/* Chunky button: the thick bottom edge disappears while it is pressed */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 2px solid var(--color-line);
+  border-bottom-width: 5px;
+  border-radius: 16px;
   background: var(--color-surface);
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: 800;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: var(--shadow);
 }
 
 .btn:hover:not(:disabled) {
-  border-color: var(--color-user);
+  border-color: var(--color-primary);
+}
+
+.btn:active:not(:disabled) {
+  border-bottom-width: 2px;
+  transform: translateY(3px);
 }
 
 .btn.primary {
-  border-color: var(--color-primary);
+  border-color: var(--color-primary-edge);
   background: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
+}
+
+.btn.danger-btn {
+  border-color: var(--color-invalid);
+  color: var(--color-invalid);
 }
 
 .btn.small {
   gap: 6px;
-  min-height: 34px;
-  padding: 0 10px;
-  font-size: 0.85rem;
+  min-height: 38px;
+  padding: 0 12px;
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  font-size: 0.9rem;
 }
 
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* Clear outline for keyboard users */
+:focus-visible {
+  outline: 3px solid var(--color-hint);
+  outline-offset: 2px;
+}
+
+.fade-in {
+  animation: fade-in 0.2s;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* Respect players who turned animations off on their device */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -5,7 +5,7 @@ import { Component, input, output } from '@angular/core';
   selector: 'app-game-over-overlay',
   standalone: true,
   template: `
-    <div class="overlay-backdrop" role="dialog" aria-modal="true" aria-labelledby="over-title">
+    <div class="overlay-backdrop fade-in" role="dialog" aria-modal="true" aria-labelledby="over-title">
       <div class="card overlay-card">
         <h2 id="over-title">Game Over</h2>
         <p class="muted">You made {{ mistakes() }} mistakes. This game counts as a loss.</p>

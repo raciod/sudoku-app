@@ -28,9 +28,7 @@ import { ThemeToggleComponent } from './theme-toggle.component';
       align-items: center;
       justify-content: space-between;
       column-gap: 16px;
-      padding: 0 max(16px, calc((100% - 900px) / 2));
-      border-bottom: 1px solid var(--color-line);
-      background: var(--color-surface);
+      padding: 14px max(16px, calc((100% - 900px) / 2));
     }
     a {
       display: inline-flex;
@@ -38,33 +36,39 @@ import { ThemeToggleComponent } from './theme-toggle.component';
       gap: 6px;
       color: var(--text-muted);
       font-size: 0.9rem;
-      font-weight: 500;
+      font-weight: 800;
       text-decoration: none;
     }
     .logo {
       color: var(--color-text);
       font-size: 1rem;
-      font-weight: 700;
+      font-weight: 900;
+    }
+    .logo app-icon {
+      color: var(--color-link);
     }
     nav {
       display: flex;
-      gap: 20px;
+      gap: 6px;
     }
     nav a {
-      padding: 16px 2px 14px;
-      border-bottom: 2px solid transparent;
+      padding: 8px 14px;
+      border-radius: 999px;
     }
     nav a:hover {
       color: var(--color-text);
     }
     nav a.active {
-      border-color: var(--color-primary);
-      color: var(--color-link);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
     }
     /* Phone: logo and switch first, tabs on their own row */
     @media (max-width: 600px) {
       .bar {
-        padding-top: 12px;
+        row-gap: 10px;
+      }
+      nav a {
+        padding: 8px 10px;
       }
       nav {
         order: 1;

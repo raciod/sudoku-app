@@ -68,7 +68,8 @@ import { SavedGamesListComponent } from '../load-game/saved-games-list.component
       gap: 6px;
     }
     .value {
-      font-size: 1.5rem;
+      font-size: 1.8rem;
+      font-weight: 900;
     }
     .best-time {
       display: flex;
@@ -76,7 +77,7 @@ import { SavedGamesListComponent } from '../load-game/saved-games-list.component
       font-size: 0.9rem;
     }
     .meter {
-      height: 6px;
+      height: 10px;
       overflow: hidden;
       border-radius: 999px;
       background: var(--color-line);
