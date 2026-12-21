@@ -1,122 +1,92 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { Difficulty, PlayerStats } from '../../core/models/sudoku.models';
 import { StorageService } from '../../core/services/storage.service';
+import { MAX_HINTS } from '../../core/services/sudoku-engine.service';
+import { IconComponent } from '../../shared/icon.component';
+import { TopNavComponent } from '../../shared/top-nav.component';
+import { SavedGamesListComponent } from '../load-game/saved-games-list.component';
 
 @Component({
   selector: 'app-stats-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [IconComponent, TopNavComponent, SavedGamesListComponent],
   template: `
-    <section class="stats-dashboard">
-      <header class="page-header">
-        <div>
-          <h1>Statistics</h1>
-          <p class="subtitle">Track your Sudoku completion rate, best times, and hints</p>
-        </div>
-        <nav class="nav-links" aria-label="Navigation">
-          <a routerLink="/" class="btn-secondary">Home</a>
-          <a routerLink="/load" class="btn-secondary">Saved Games</a>
-        </nav>
-      </header>
+    <app-top-nav />
+    <main class="page stats-dashboard">
+      <h1>Statistics &amp; Saved Games</h1>
 
       <div class="kpi-grid">
-        <article class="kpi-card">
-          <span class="kpi-label">Games Played</span>
-          <strong class="kpi-value">{{ stats().gamesPlayed }}</strong>
+        <article class="card">
+          <span class="muted label"><app-icon name="saved" /> Games Played</span>
+          <strong class="value">{{ stats().gamesPlayed }}</strong>
+          <span class="muted">{{ stats().gamesWon }} completed</span>
         </article>
 
-        <article class="kpi-card">
-          <span class="kpi-label">Win Rate</span>
-          <strong class="kpi-value">{{ winRate() }}%</strong>
-          <span class="kpi-sub">{{ stats().gamesWon }} Wins / {{ losses() }} Losses</span>
+        <article class="card">
+          <span class="muted label"><app-icon name="trend" /> Win Rate</span>
+          <strong class="value">{{ winRate() }}%</strong>
+          <span class="meter"><span [style.width.%]="winRate()"></span></span>
+          <span class="muted">{{ stats().gamesWon }} Wins / {{ losses() }} Losses</span>
         </article>
 
-        <article class="kpi-card">
-          <span class="kpi-label">Total Hints Used</span>
-          <strong class="kpi-value">{{ stats().totalHintsUsed }}</strong>
-          <span class="kpi-sub">Avg {{ avgHintsPerGame() }} / game</span>
+        <article class="card">
+          <span class="muted label"><app-icon name="clock" /> Best Times</span>
+          @for (diff of difficulties; track diff.value) {
+            <span class="best-time">
+              {{ diff.label }}:
+              <span class="mono">{{ formatBestTime(stats().bestTimes[diff.value]) }}</span>
+            </span>
+          }
+        </article>
+
+        <article class="card">
+          <span class="muted label"><app-icon name="hint" /> Total Hints</span>
+          <strong class="value">{{ stats().totalHintsUsed }} used</strong>
+          <!-- Full bar = the player uses every hint in every game -->
+          <span class="meter"><span [style.width.%]="hintUsage()"></span></span>
+          <span class="muted">avg {{ avgHintsPerGame() }} / game</span>
         </article>
       </div>
 
-      <section class="best-times-panel" aria-label="Best times by difficulty">
-        <h2>Best Times</h2>
-        <div class="best-times-grid">
-          @for (diff of difficulties; track diff.value) {
-            <div class="best-time-card">
-              <span class="diff-name">{{ diff.label }}</span>
-              <strong class="time-value">
-                {{ formatBestTime(stats().bestTimes[diff.value]) }}
-              </strong>
-            </div>
-          }
-        </div>
-      </section>
-    </section>
+      <app-saved-games-list />
+    </main>
   `,
   styles: [`
-    .stats-dashboard {
-      max-width: 820px;
-      margin: 2rem auto;
-      padding: 1.5rem;
+    .kpi-grid {
       display: grid;
-      gap: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
     }
-    .page-header {
+    .card {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+    .label {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 1rem;
+      gap: 6px;
     }
-    .subtitle, .kpi-sub {
-      color: var(--text-muted, #64748b);
+    .value {
+      font-size: 1.5rem;
+    }
+    .best-time {
+      display: flex;
+      justify-content: space-between;
       font-size: 0.9rem;
     }
-    .nav-links {
-      display: flex;
-      gap: 0.65rem;
-      flex-wrap: wrap;
+    .meter {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: var(--color-line);
     }
-    .kpi-grid, .best-times-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1rem;
+    .meter span {
+      display: block;
+      height: 100%;
+      background: var(--color-user);
     }
-    .kpi-card, .best-time-card {
-      padding: 1.15rem;
-      border-radius: 10px;
-      border: 1px solid var(--border-color, #cbd5e1);
-      background: var(--surface-card, #ffffff);
-      display: grid;
-      gap: 0.35rem;
-    }
-    .kpi-label, .diff-name {
-      font-size: 0.85rem;
-      color: var(--text-muted, #64748b);
-    }
-    .kpi-value, .time-value {
-      font-size: 1.65rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .best-times-panel {
-      display: grid;
-      gap: 0.85rem;
-    }
-    .best-times-panel h2 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
-    .btn-secondary {
-      padding: 0.6rem 1rem;
-      border-radius: 8px;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid var(--border-color, #cbd5e1);
-      color: inherit;
-    }
-  `]
+  `],
 })
 export class StatsDashboardComponent {
   private readonly storage = inject(StorageService);
@@ -144,6 +114,11 @@ export class StatsDashboardComponent {
     if (!gamesPlayed) return '0.0';
     return (totalHintsUsed / gamesPlayed).toFixed(1);
   });
+
+  /** Hints used as a percentage of the hints available, at most 100. */
+  readonly hintUsage = computed(() =>
+    Math.min(100, (Number(this.avgHintsPerGame()) / MAX_HINTS) * 100)
+  );
 
   formatBestTime(seconds: number | null): string {
     if (seconds === null || seconds < 0) return '--:--';

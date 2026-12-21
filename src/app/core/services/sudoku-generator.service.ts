@@ -119,36 +119,34 @@ countSolutions(grid: number[][], limit: number = 2): number {
       return;
     }
 
-    // Parcourir la copie pour trouver la première case vide
+    // Chercher la case vide qui a le moins de chiffres possibles :
+    // beaucoup moins d'essais que de prendre toujours la première case vide
+    let best: { row: number; col: number; candidates: number[] } | null = null;
     for (let i = 0; i < 9; i++) {
       for (let j = 0; j < 9; j++) {
-        if (copy[i][j] === 0) {
-          // Essayer les chiffres de 1 à 9
-          for (let k = 1; k <= 9; k++) {
-            if (this.isValidPlacement(copy, i, j, k)) {
-              copy[i][j] = k;
-
-              // Explorer la suite récursivement
-              backtrack();
-
-              // Toujours annuler l'essai (backtracking) pour chercher d'autres solutions
-              copy[i][j] = 0;
-
-              // Arrêter immédiatement si la limite est atteinte
-              if (count >= limit) {
-                return;
-              }
-            }
-          }
-
-          // Ne pas sauter vers la case suivante tant que celle-ci n'a pas été explorée
-          return;
+        if (copy[i][j] !== 0) continue;
+        const candidates = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((k) =>
+          this.isValidPlacement(copy, i, j, k),
+        );
+        if (best === null || candidates.length < best.candidates.length) {
+          best = { row: i, col: j, candidates };
         }
       }
     }
 
     // Cas de base : aucune case vide restante -> une solution complète trouvée
-    count++;
+    if (best === null) {
+      count++;
+      return;
+    }
+
+    // Essayer chaque chiffre possible (aucun chiffre possible = impasse)
+    for (const k of best.candidates) {
+      copy[best.row][best.col] = k;
+      backtrack();
+      copy[best.row][best.col] = 0; // toujours annuler l'essai
+      if (count >= limit) return;
+    }
   };
 
   // 5. Lancer la recherche puis retourner le nombre de solutions trouvées

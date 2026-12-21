@@ -1,4 +1,9 @@
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+
 :root {
+  color-scheme: light;
+
   --color-primary: #2563eb;      /* buttons, selected outline */
   --color-user: #3b82f6;         /* numbers the player types */
   --color-text: #0f172a;         /* locked clues */
@@ -6,13 +11,127 @@
   --color-surface: #ffffff;      /* board background */
   --color-line: #cbd5e1;         /* thin lines between cells */
   --color-line-strong: #0f172a;  /* thick 3x3 box lines */
-   --color-selected: #dbeafe;
-  --color-related: #eff6ff;
+  --color-selected: #bfdbfe;     /* cells with the same number as the selected one */
+  --color-related: #e8f0fe;      /* same row, column or box */
+  --color-hint: #059669;         /* Hint button */
+  --color-hint-text: #047857;    /* hinted numbers */
+  --color-hint-bg: #d1fae5;
+  --color-invalid: #dc2626;      /* duplicate numbers */
+  --color-invalid-bg: #fee2e2;
+
+  /* Names used by the menu, saved games, statistics and overlay screens */
+  --accent-primary: var(--color-primary);
+  --surface-card: var(--color-surface);
+  --border-color: var(--color-line);
+  --danger-color: var(--color-invalid);
+  --text-muted: #64748b;
+  --color-link: #2563eb;         /* active tab */
+  --shadow: 0 1px 3px rgb(15 23 42 / 0.12);
+}
+
+/* Dark mode ("Deep Slate"): same names, dark values. ThemeService sets data-theme. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-user: #60a5fa;
+  --color-text: #f8fafc;
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-line: #475569;
+  --color-line-strong: #cbd5e1;
+  --color-selected: #1e40af;
+  --color-related: #263b61;
+  --color-hint-text: #34d399;
+  --color-hint-bg: #064e3b;
+  --color-invalid: #f87171;
+  --color-invalid-bg: #5f1d1d;
+  --text-muted: #a3b1c6;
+  --color-link: #93c5fd;
 }
 
 body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: 'Inter Variable', Inter, system-ui, sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+/* ---------- shared building blocks ---------- */
+
+.page {
+  display: grid;
+  gap: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 16px;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.page p {
+  margin: 6px 0 0;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow);
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* Times: every digit has the same width, so the timer doesn't jump */
+.mono {
+  font-family: 'JetBrains Mono Variable', monospace;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--color-user);
+}
+
+.btn.primary {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.btn.small {
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 0.85rem;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
