@@ -86,6 +86,26 @@ describe('GameBoardComponent', () => {
     expect(fixture.nativeElement.querySelector('app-win-overlay')).not.toBeNull();
   });
 
+  it('shows Game Over at 3 mistakes and records one loss', () => {
+    storage.saveGame(engine.state()!);
+    const ask = vi.spyOn(window, 'confirm');
+    for (const c of engine.state()!.board.flat().filter((x) => x.value === 0).slice(0, 4)) {
+      fixture.componentInstance.selectCell(c.row, c.col);
+      press(String((c.solution % 9) + 1));
+    }
+    fixture.detectChanges();
+    expect(engine.state()!.mistakes).toBe(3);
+    expect(storage.getStats()).toMatchObject({ gamesPlayed: 1, gamesWon: 0 });
+    expect(storage.getSavedGames()).toEqual([]);
+
+    fixture.nativeElement.querySelector('app-game-over-overlay .primary').click(); // Try Again
+    fixture.detectChanges();
+    expect(engine.state()!.mistakes).toBe(0);
+    expect(ask).not.toHaveBeenCalled();
+    expect(storage.getStats().gamesPlayed).toBe(1); // not counted twice
+    expect(fixture.nativeElement.querySelector('app-game-over-overlay')).toBeNull();
+  });
+
   it('switches the Hint button off after 3 hints', () => {
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('.hint');
     for (let i = 0; i < 3; i++) {

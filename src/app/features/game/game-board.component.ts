@@ -10,25 +10,26 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { Router } from '@angular/router';
 import { Cell } from '../../core/models/sudoku.models';
 import { StorageService } from '../../core/services/storage.service';
-import { MAX_HINTS, SudokuEngineService } from '../../core/services/sudoku-engine.service';
+import { MAX_HINTS, MAX_MISTAKES, SudokuEngineService } from '../../core/services/sudoku-engine.service';
 import { IconComponent } from '../../shared/icon.component';
 import { ThemeToggleComponent } from '../../shared/theme-toggle.component';
+import { GameOverOverlayComponent } from './game-over-overlay.component';
 import { PauseOverlayComponent } from './pause-overlay.component';
 import { WinOverlayComponent } from './win-overlay.component';
 
 @Component({
   selector: 'app-game-board',
   standalone: true,
-  imports: [TitleCasePipe, IconComponent, ThemeToggleComponent, PauseOverlayComponent, WinOverlayComponent],
+  imports: [TitleCasePipe, IconComponent, ThemeToggleComponent, PauseOverlayComponent, WinOverlayComponent, GameOverOverlayComponent],
   host: { '(document:keydown)': 'onKeydown($event)' },
   template: `
     @if (game(); as g) {
       <!-- inert = nothing behind an open overlay can be clicked or focused -->
-      <section class="game-screen" [inert]="paused() || g.isCompleted">
+      <section class="game-screen" [inert]="paused() || isFinished()">
         <header class="status-bar">
           <span>Difficulty: <strong>{{ g.difficulty | titlecase }}</strong></span>
           <span>Time: <strong class="mono">{{ time() }}</strong></span>
-          <span>Mistakes: <strong>{{ g.mistakes }} / 3</strong></span>
+          <span>Mistakes: <strong>{{ g.mistakes }} / {{ maxMistakes }}</strong></span>
           <span>Hints Used: <strong>{{ g.hintsUsed }} / {{ maxHints }}</strong></span>
           <div class="game-actions">
             <button type="button" class="btn small" (click)="pause()">
@@ -72,21 +73,21 @@ import { WinOverlayComponent } from './win-overlay.component';
           }
         </div>
 
-        <!-- Number pad, Erase and Hint: all switched off once the game is won.
+        <!-- Number pad, Erase and Hint: all switched off once the game is won or lost.
              Hint also switches off when all hints are used. -->
         <div class="controls">
           @for (n of numbers; track n) {
-            <button type="button" class="btn control" [disabled]="g.isCompleted" (click)="enterNumber(n)">
+            <button type="button" class="btn control" [disabled]="isFinished()" (click)="enterNumber(n)">
               {{ n }}
             </button>
           }
-          <button type="button" class="btn control" [disabled]="g.isCompleted" (click)="erase()">
+          <button type="button" class="btn control" [disabled]="isFinished()" (click)="erase()">
             <app-icon name="erase" /> Erase
           </button>
           <button
             type="button"
             class="btn control hint"
-            [disabled]="g.isCompleted || g.hintsUsed >= maxHints"
+            [disabled]="isFinished() || g.hintsUsed >= maxHints"
             (click)="hint()"
           >
             <app-icon name="hint" /> Hint
@@ -101,6 +102,13 @@ import { WinOverlayComponent } from './win-overlay.component';
           [mistakes]="g.mistakes"
           [hintsUsed]="g.hintsUsed"
           (playAgain)="playAgain()"
+          (goHome)="goHome()"
+        />
+      } @else if (isGameOver()) {
+        <app-game-over-overlay
+          [mistakes]="g.mistakes"
+          (tryAgain)="restart()"
+          (newGame)="playAgain()"
           (goHome)="goHome()"
         />
       } @else if (paused()) {
@@ -240,6 +248,11 @@ export class GameBoardComponent implements OnInit, OnDestroy {
   readonly numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
   readonly maxHints = MAX_HINTS;
+  readonly maxMistakes = MAX_MISTAKES;
+
+  readonly isGameOver = this.engine.isGameOver;
+  /** Won or lost: no more moves. */
+  readonly isFinished = computed(() => this.isGameOver() || !!this.game()?.isCompleted);
 
   /** Timer text, for example 04:27. */
   readonly time = computed(() => {
@@ -260,7 +273,7 @@ export class GameBoardComponent implements OnInit, OnDestroy {
     if (!this.game()) this.engine.startNewGame('easy');
 
     this.timerId = setInterval(() => {
-      if (!this.paused()) this.engine.tick(); // the engine ignores ticks after a win
+      if (!this.paused()) this.engine.tick(); // the engine ignores ticks after a win or loss
     }, 1000);
   }
 
@@ -293,7 +306,7 @@ export class GameBoardComponent implements OnInit, OnDestroy {
 
   onKeydown(event: KeyboardEvent): void {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
-    if (this.paused() || this.game()?.isCompleted) return;
+    if (this.paused() || this.isFinished()) return;
 
     // event.code also makes the top number row work on AZERTY keyboards without Shift
     const digit = /^[1-9]$/.test(event.key)
@@ -331,10 +344,12 @@ export class GameBoardComponent implements OnInit, OnDestroy {
   restart(): void {
     const game = this.game();
     if (!game) return;
-    const hasProgress =
+    // A lost game is already in the statistics, so don't ask or count it again
+    const hasProgress = !this.isGameOver() && (
       game.mistakes > 0 ||
       game.hintsUsed > 0 ||
-      game.board.flat().some((cell) => !cell.isFixed && cell.value !== 0);
+      game.board.flat().some((cell) => !cell.isFixed && cell.value !== 0)
+    );
 
     if (hasProgress) {
       if (!confirm('Restart this puzzle? Your progress is lost and it counts as a loss.')) return;
@@ -385,13 +400,13 @@ export class GameBoardComponent implements OnInit, OnDestroy {
 
   // ---------- helpers ----------
 
-  /** Run a move and, if it wins the game, save the result exactly once. */
+  /** Run a move and, if it wins or loses the game, save the result exactly once. */
   private play(move: () => void): void {
-    if (this.game()?.isCompleted) return;
+    if (this.isFinished()) return;
     move();
     const game = this.game();
-    if (game?.isCompleted) {
-      this.storage.recordGameResult(game, true);
+    if (game && this.isFinished()) {
+      this.storage.recordGameResult(game, game.isCompleted);
       this.storage.deleteSavedGame(game.id); // a finished game can't be resumed
     }
   }

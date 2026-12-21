@@ -4,12 +4,15 @@
  * Holds the active game and all the game rules. Screens only read `state`
  * and call the methods below; they never change the board themselves.
  */
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Cell, Difficulty, GameState } from '../models/sudoku.models';
 import { SudokuGeneratorService } from './sudoku-generator.service';
 
 /** How many hints a player gets in one game. */
 export const MAX_HINTS = 3;
+
+/** The game is lost when the player makes this many mistakes. */
+export const MAX_MISTAKES = 3;
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +23,9 @@ export class SudokuEngineService {
 
   /** The active game (read-only for the screens), or null when no game is open. */
   readonly state = this.currentGame.asReadonly();
+
+  /** True when the player reached the mistake limit. Nothing can be played after that. */
+  readonly isGameOver = computed(() => (this.currentGame()?.mistakes ?? 0) >= MAX_MISTAKES);
 
   startNewGame(difficulty: Difficulty): void {
     this.currentGame.set({
@@ -61,7 +67,8 @@ export class SudokuEngineService {
     if (!Number.isInteger(value) || value < 0 || value > 9) return;
     const game = this.currentGame();
     const cell = game?.board[row]?.[col];
-    if (!game || !cell || game.isCompleted || cell.isFixed || cell.value === value) return;
+    if (!game || !cell || game.isCompleted || this.isGameOver()) return;
+    if (cell.isFixed || cell.value === value) return;
 
     // Each puzzle has one solution, so any other number is a mistake.
     const isMistake = value !== 0 && value !== cell.solution;
@@ -79,7 +86,8 @@ export class SudokuEngineService {
   /** Fill one random empty or wrong cell with its correct number, up to MAX_HINTS times per game. */
   applyHint(): void {
     const game = this.currentGame();
-    if (!game || game.isCompleted || game.hintsUsed >= MAX_HINTS) return;
+    if (!game || game.isCompleted || this.isGameOver()) return;
+    if (game.hintsUsed >= MAX_HINTS) return;
     const unsolved = game.board.flat().filter((c) => !c.isFixed && c.value !== c.solution);
     if (unsolved.length === 0) return;
 
@@ -94,7 +102,7 @@ export class SudokuEngineService {
   /** Add one second to the timer. The board calls this while the game is running. */
   tick(): void {
     const game = this.currentGame();
-    if (!game || game.isCompleted) return;
+    if (!game || game.isCompleted || this.isGameOver()) return;
     this.currentGame.set({ ...game, elapsedSeconds: game.elapsedSeconds + 1 });
   }
 
