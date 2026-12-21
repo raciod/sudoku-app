@@ -361,7 +361,7 @@ export class GameBoardComponent implements OnInit, OnDestroy {
 
   /** Text for screen readers. */
   cellLabel(cell: Cell): string {
-    const state = cell.isInvalid ? ', conflict' : cell.isFixed ? ', clue' : cell.isHinted ? ', hint' : '';
+    const state = cell.isInvalid ? ', wrong' : cell.isFixed ? ', clue' : cell.isHinted ? ', hint' : '';
     return `Row ${cell.row + 1}, column ${cell.col + 1}, ${cell.value || 'empty'}${state}`;
   }
 

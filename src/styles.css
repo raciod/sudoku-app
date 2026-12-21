@@ -16,7 +16,7 @@
   --color-hint: #059669;         /* Hint button */
   --color-hint-text: #047857;    /* hinted numbers */
   --color-hint-bg: #d1fae5;
-  --color-invalid: #dc2626;      /* duplicate numbers */
+  --color-invalid: #dc2626;      /* wrong numbers */
   --color-invalid-bg: #fee2e2;
 
   /* Names used by the menu, saved games, statistics and overlay screens */

@@ -27,12 +27,12 @@ describe('SudokuEngineService', () => {
     expect(engine.state()!.mistakes).toBe(0);
   });
 
-  it('marks duplicates, counts the mistake, and clears the conflict on erase', () => {
+  it('marks a duplicate as wrong, counts one mistake, and clears it on erase', () => {
     const { row, col } = firstEmpty();
     const duplicate = cells().find((c) => c.value !== 0 && (c.row === row || c.col === col))!;
     engine.setCellValue(row, col, duplicate.value);
     expect(engine.state()!.board[row][col].isInvalid).toBe(true);
-    expect(engine.state()!.board[duplicate.row][duplicate.col].isInvalid).toBe(true);
+    expect(engine.state()!.board[duplicate.row][duplicate.col].isInvalid).toBe(false); // the clue is right
     expect(engine.state()!.mistakes).toBe(1);
 
     engine.setCellValue(row, col, duplicate.value); // same number again: not a new mistake
@@ -40,6 +40,16 @@ describe('SudokuEngineService', () => {
 
     engine.eraseCell(row, col);
     expect(cells().some((c) => c.isInvalid)).toBe(false);
+  });
+
+  it('accepts only one answer in every empty cell', () => {
+    for (const { row, col, solution } of cells().filter((c) => c.value === 0)) {
+      for (let value = 1; value <= 9; value++) {
+        engine.setCellValue(row, col, value);
+        expect(engine.state()!.board[row][col].isInvalid).toBe(value !== solution);
+      }
+      engine.eraseCell(row, col);
+    }
   });
 
   it('gives 3 correct hints per game, then no more', () => {

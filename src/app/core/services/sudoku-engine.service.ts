@@ -98,29 +98,23 @@ export class SudokuEngineService {
     this.currentGame.set({ ...game, elapsedSeconds: game.elapsedSeconds + 1 });
   }
 
-  /** Return a copy of the board where every duplicate in a row, column or box is marked. */
+  /**
+   * Return a copy of the board where every wrong number is marked.
+   * Each puzzle has one solution, so each cell accepts only one answer. Checking for
+   * duplicates is not enough: a wrong number can fit its row, column and box for now.
+   */
   validateBoard(board: Cell[][]): Cell[][] {
-    const cells = board.flat();
     return board.map((row) =>
       row.map((cell) => ({
         ...cell,
-        isInvalid: cell.value !== 0 && cells.some((other) => this.isConflict(cell, other)),
+        isInvalid: cell.value !== 0 && cell.value !== cell.solution,
       })),
     );
   }
 
   // ---------- helpers ----------
 
-  private isConflict(a: Cell, b: Cell): boolean {
-    if (a.row === b.row && a.col === b.col) return false; // same cell
-    if (a.value !== b.value) return false;
-    const sameBox =
-      Math.floor(a.row / 3) === Math.floor(b.row / 3) &&
-      Math.floor(a.col / 3) === Math.floor(b.col / 3);
-    return a.row === b.row || a.col === b.col || sameBox;
-  }
-
-  /** Replace one cell, then re-check conflicts and whether the puzzle is solved. */
+  /** Replace one cell, then re-check for wrong numbers and whether the puzzle is solved. */
   private updateCell(game: GameState, changed: Cell, counters: Partial<GameState>): void {
     const board = this.validateBoard(
       game.board.map((row) =>
