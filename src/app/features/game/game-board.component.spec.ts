@@ -106,6 +106,18 @@ describe('GameBoardComponent', () => {
     expect(fixture.nativeElement.querySelector('app-game-over-overlay')).toBeNull();
   });
 
+  it('switches a number off once it is placed 9 times', () => {
+    const buttonFor = (n: number): HTMLButtonElement =>
+      fixture.nativeElement.querySelectorAll('.controls .control')[n - 1];
+    const n = emptyCell().solution;
+    expect(buttonFor(n).disabled).toBe(false);
+    for (const c of engine.state()!.board.flat().filter((x) => x.value === 0 && x.solution === n)) {
+      engine.setCellValue(c.row, c.col, n);
+    }
+    fixture.detectChanges();
+    expect(buttonFor(n).disabled).toBe(true);
+  });
+
   it('switches the Hint button off after 3 hints', () => {
     const button: HTMLButtonElement = fixture.nativeElement.querySelector('.hint');
     for (let i = 0; i < 3; i++) {

@@ -7,7 +7,7 @@ import { Difficulty } from '../../core/models/sudoku.models';
 	standalone: true,
 	imports: [CommonModule],
 	template: `
-    <div class="overlay-backdrop" role="dialog" aria-modal="true" aria-labelledby="win-title">
+    <div class="overlay-backdrop fade-in" role="dialog" aria-modal="true" aria-labelledby="win-title">
       <div class="overlay-card">
         <span class="badge">Puzzle Solved</span>
         <h2 id="win-title">Congratulations!</h2>
@@ -32,10 +32,10 @@ import { Difficulty } from '../../core/models/sudoku.models';
         </dl>
 
         <div class="overlay-actions">
-          <button type="button" class="btn-primary" (click)="playAgain.emit()">
+          <button type="button" class="btn primary" (click)="playAgain.emit()">
             Play Again
           </button>
-          <button type="button" class="btn-secondary" (click)="goHome.emit()">
+          <button type="button" class="btn" (click)="goHome.emit()">
             Back to Home
           </button>
         </div>
@@ -56,7 +56,7 @@ import { Difficulty } from '../../core/models/sudoku.models';
       width: 100%;
       max-width: 420px;
       padding: 1.5rem;
-      border-radius: 12px;
+      border-radius: 24px;
       border: 1px solid var(--border-color, #cbd5e1);
       background: var(--surface-card, #ffffff);
       color: inherit;
@@ -70,8 +70,8 @@ import { Difficulty } from '../../core/models/sudoku.models';
       border-radius: 999px;
       font-size: 0.8rem;
       font-weight: 600;
-      background: rgba(16, 185, 129, 0.15);
-      color: #059669;
+      background: var(--color-hint-bg);
+      color: var(--color-hint-text);
     }
     .overlay-card h2 {
       margin: 0;
@@ -85,7 +85,7 @@ import { Difficulty } from '../../core/models/sudoku.models';
     }
     .summary-grid div {
       padding: 0.65rem 0.8rem;
-      border-radius: 8px;
+      border-radius: 14px;
       border: 1px solid var(--border-color, #cbd5e1);
     }
     .summary-grid dt {
@@ -100,22 +100,6 @@ import { Difficulty } from '../../core/models/sudoku.models';
     .overlay-actions {
       display: grid;
       gap: 0.65rem;
-    }
-    .btn-primary, .btn-secondary {
-      padding: 0.7rem 1rem;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .btn-primary {
-      background: var(--accent-primary, #2563EB);
-      color: #fff;
-    }
-    .btn-secondary {
-      background: transparent;
-      border-color: var(--border-color, #cbd5e1);
-      color: inherit;
     }
   `]
 })

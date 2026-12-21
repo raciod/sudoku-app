@@ -26,6 +26,8 @@ import { TopNavComponent } from '../../shared/top-nav.component';
             [attr.aria-pressed]="selectedDifficulty() === option.value"
             (click)="selectedDifficulty.set(option.value)"
           >
+            <!-- 1, 2 or 3 coloured tiles show how hard it is -->
+            <span class="tiles" [class]="option.value" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="card-top">
               <strong>{{ option.label }}</strong>
               <span class="badge" [class]="option.value">{{ option.clues }}</span>
@@ -69,7 +71,12 @@ import { TopNavComponent } from '../../shared/top-nav.component';
       align-items: center;
       gap: 12px;
       margin: 0;
-      font-size: 2.25rem;
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+    h1 app-icon {
+      color: var(--color-link);
     }
     .subtitle {
       margin: 0;
@@ -86,10 +93,33 @@ import { TopNavComponent } from '../../shared/top-nav.component';
       color: inherit;
       text-align: left;
       cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .difficulty-card:hover {
+      transform: translateY(-2px);
     }
     .difficulty-card.active {
       border-color: var(--color-primary);
-      box-shadow: 0 0 0 1px var(--color-primary);
+      box-shadow: 0 0 0 2px var(--color-primary), var(--shadow);
+    }
+    .tiles {
+      display: flex;
+      gap: 5px;
+    }
+    .tiles i {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: var(--color-line);
+    }
+    .tiles.easy i:nth-child(1) {
+      background: #14a394;
+    }
+    .tiles.medium i:nth-child(-n + 2) {
+      background: #fbbf24;
+    }
+    .tiles.hard i {
+      background: #f4637a;
     }
     .card-top {
       display: flex;
@@ -104,14 +134,14 @@ import { TopNavComponent } from '../../shared/top-nav.component';
       font-weight: 600;
     }
     .badge.easy {
-      background: #047857;
+      background: #0f766e;
     }
     .badge.medium {
       background: #fbbf24;
-      color: #0f172a;
+      color: #17312f;
     }
     .badge.hard {
-      background: #dc2626;
+      background: #be123c;
     }
     .actions {
       display: grid;
@@ -122,7 +152,7 @@ import { TopNavComponent } from '../../shared/top-nav.component';
     .activity {
       margin: 0;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 999px;
       background: var(--color-related);
       color: var(--text-muted);
       font-size: 0.85rem;

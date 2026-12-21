@@ -7,7 +7,7 @@ import { Difficulty } from '../../core/models/sudoku.models';
 	standalone: true,
 	imports: [CommonModule],
 	template: `
-    <div class="overlay-backdrop" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="overlay-backdrop fade-in" role="dialog" aria-modal="true" aria-labelledby="pause-title">
       <div class="overlay-card">
         <h2 id="pause-title">Game Paused</h2>
         <p class="meta">
@@ -15,13 +15,13 @@ import { Difficulty } from '../../core/models/sudoku.models';
         </p>
 
         <div class="overlay-actions">
-          <button type="button" class="btn-primary" (click)="resume.emit()">
+          <button type="button" class="btn primary" (click)="resume.emit()">
             Resume
           </button>
-          <button type="button" class="btn-secondary" (click)="saveAndExit.emit()">
+          <button type="button" class="btn" (click)="saveAndExit.emit()">
             Save &amp; Exit to Home
           </button>
-          <button type="button" class="btn-danger" (click)="restart.emit()">
+          <button type="button" class="btn danger-btn" (click)="restart.emit()">
             Restart
           </button>
         </div>
@@ -42,7 +42,7 @@ import { Difficulty } from '../../core/models/sudoku.models';
       width: 100%;
       max-width: 400px;
       padding: 1.5rem;
-      border-radius: 12px;
+      border-radius: 24px;
       border: 1px solid var(--border-color, #cbd5e1);
       background: var(--surface-card, #ffffff);
       color: inherit;
@@ -62,27 +62,6 @@ import { Difficulty } from '../../core/models/sudoku.models';
       display: grid;
       gap: 0.65rem;
       margin-top: 0.25rem;
-    }
-    .btn-primary, .btn-secondary, .btn-danger {
-      padding: 0.7rem 1rem;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .btn-primary {
-      background: var(--accent-primary, #2563EB);
-      color: #fff;
-    }
-    .btn-secondary {
-      background: transparent;
-      border-color: var(--border-color, #cbd5e1);
-      color: inherit;
-    }
-    .btn-danger {
-      background: transparent;
-      border-color: var(--danger-color, #DC2626);
-      color: var(--danger-color, #DC2626);
     }
   `]
 })
