@@ -1,129 +1,133 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Difficulty, GameState, PlayerStats } from '../../core/models/sudoku.models';
 import { SudokuEngineService } from '../../core/services/sudoku-engine.service';
 import { StorageService } from '../../core/services/storage.service';
+import { IconComponent } from '../../shared/icon.component';
+import { TopNavComponent } from '../../shared/top-nav.component';
 
 @Component({
   selector: 'app-home-menu',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, IconComponent, TopNavComponent],
   template: `
-    <section class="home-menu">
-      <header class="home-header">
-        <h1>SUDOKU</h1>
-        <p class="subtitle">Select Difficulty to Start</p>
-        <nav class="nav-links" aria-label="Main navigation">
-          <a routerLink="/load" class="btn-secondary">Saved Games</a>
-          <a routerLink="/stats" class="btn-secondary">Statistics</a>
-        </nav>
-      </header>
+    <app-top-nav />
+    <main class="home-menu">
+      <h1><app-icon name="grid" /> SUDOKU</h1>
+      <p class="subtitle">Select Difficulty to Start</p>
 
-      <div class="difficulty-grid" role="radiogroup" aria-label="Difficulty">
+      <div class="difficulty-grid" role="group" aria-label="Difficulty">
         @for (option of difficulties; track option.value) {
           <button
             type="button"
-            class="difficulty-card"
+            class="card difficulty-card"
             [class.active]="selectedDifficulty() === option.value"
+            [attr.aria-pressed]="selectedDifficulty() === option.value"
             (click)="selectedDifficulty.set(option.value)"
           >
-            <span class="diff-title">{{ option.label }}</span>
-            <span class="diff-clues">{{ option.clues }}</span>
-            <span class="diff-best">
-              Best: {{ formatBestTime(stats().bestTimes[option.value]) }}
+            <span class="card-top">
+              <strong>{{ option.label }}</strong>
+              <span class="badge" [class]="option.value">{{ option.clues }}</span>
+            </span>
+            <span class="muted">
+              Best Time: <span class="mono">{{ formatBestTime(stats().bestTimes[option.value]) }}</span>
             </span>
           </button>
         }
       </div>
 
       <div class="actions">
-        <button type="button" class="btn-primary" (click)="startNewGame()">
-          Start New Game
+        <button type="button" class="btn primary" (click)="startNewGame()">
+          <app-icon name="play" /> Start New Game
         </button>
 
         @if (latestSavedGame(); as saved) {
-          <button type="button" class="btn-outline" (click)="resumeSavedGame(saved)">
-            Resume Saved Game: {{ saved.difficulty | titlecase }} · {{ formatDuration(saved.elapsedSeconds) }}
+          <button type="button" class="btn" (click)="resumeSavedGame(saved)">
+            <app-icon name="restart" />
+            Resume Saved Game: {{ saved.difficulty | titlecase }} • {{ formatDuration(saved.elapsedSeconds) }}
           </button>
         }
       </div>
 
-      <footer class="summary">
-        <span>Games played: {{ stats().gamesPlayed }}</span>
-        <span>Win rate: {{ winRate() }}%</span>
-      </footer>
-    </section>
+      <p class="activity">
+        Recent activity: {{ stats().gamesPlayed }} games played • {{ winRate() }}% Win Rate
+      </p>
+    </main>
   `,
   styles: [`
     .home-menu {
-      max-width: 720px;
-      margin: 2rem auto;
-      padding: 1.5rem;
       display: grid;
-      gap: 1.5rem;
+      justify-items: center;
+      gap: 20px;
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 48px 16px;
     }
-    .home-header {
+    h1 {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
+      gap: 12px;
+      margin: 0;
+      font-size: 2.25rem;
     }
     .subtitle {
-      width: 100%;
       margin: 0;
-      color: var(--text-muted, #64748b);
-    }
-    .nav-links, .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
     }
     .difficulty-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      width: 100%;
     }
     .difficulty-card {
       display: grid;
-      gap: 0.35rem;
-      padding: 1rem;
-      text-align: left;
-      border-radius: 10px;
-      border: 1px solid var(--border-color, #cbd5e1);
-      background: var(--surface-card, #ffffff);
+      gap: 8px;
       color: inherit;
+      text-align: left;
       cursor: pointer;
     }
     .difficulty-card.active {
-      border-color: var(--accent-primary, #2563EB);
-      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 1px var(--color-primary);
     }
-    .btn-primary, .btn-secondary, .btn-outline {
-      padding: 0.75rem 1.25rem;
-      border-radius: 8px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .btn-primary {
-      background: var(--accent-primary, #2563EB);
-      color: #fff;
-    }
-    .btn-secondary, .btn-outline {
-      background: transparent;
-      border-color: var(--border-color, #cbd5e1);
-      color: inherit;
-    }
-    .summary {
+    .card-top {
       display: flex;
-      gap: 1.5rem;
-      font-size: 0.9rem;
-      color: var(--text-muted, #64748b);
+      align-items: center;
+      justify-content: space-between;
     }
-  `]
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge.easy {
+      background: #047857;
+    }
+    .badge.medium {
+      background: #fbbf24;
+      color: #0f172a;
+    }
+    .badge.hard {
+      background: #dc2626;
+    }
+    .actions {
+      display: grid;
+      gap: 12px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .activity {
+      margin: 0;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--color-related);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  `],
 })
 export class HomeMenuComponent {
   private readonly router = inject(Router);
@@ -133,7 +137,7 @@ export class HomeMenuComponent {
   readonly difficulties: Array<{ value: Difficulty; label: string; clues: string }> = [
     { value: 'easy', label: 'Easy', clues: '36+ Clues' },
     { value: 'medium', label: 'Medium', clues: '32 Clues' },
-    { value: 'hard', label: 'Hard', clues: '24 Clues' }
+    { value: 'hard', label: 'Hard', clues: '24+ Clues' }
   ];
 
   readonly selectedDifficulty = signal<Difficulty>('medium');
@@ -181,7 +185,9 @@ export class HomeMenuComponent {
 
   private loadLatestGameSafe(): GameState | null {
     try {
-      const games = this.storage.getSavedGames();
+      // Newest save first
+      const games = this.storage.getSavedGames()
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       return games[0] ?? null;
     } catch {
       return null;
