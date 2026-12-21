@@ -37,6 +37,7 @@ import { ThemeToggleComponent } from './theme-toggle.component';
       color: var(--text-muted);
       font-size: 0.9rem;
       font-weight: 800;
+      white-space: nowrap;
       text-decoration: none;
     }
     .logo {
@@ -65,7 +66,9 @@ import { ThemeToggleComponent } from './theme-toggle.component';
     /* Phone: logo and switch first, tabs on their own row */
     @media (max-width: 600px) {
       .bar {
-        row-gap: 10px;
+        row-gap: 8px;
+        padding-top: 10px;
+        padding-bottom: 8px;
       }
       nav a {
         padding: 8px 10px;
@@ -74,6 +77,12 @@ import { ThemeToggleComponent } from './theme-toggle.component';
         order: 1;
         width: 100%;
         justify-content: space-between;
+      }
+    }
+    /* Very narrow phones: no icons in the tabs */
+    @media (max-width: 350px) {
+      nav app-icon {
+        display: none;
       }
     }
   `],

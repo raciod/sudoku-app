@@ -27,6 +27,8 @@ import { Component, input, output } from '@angular/core';
     }
     .overlay-card {
       box-sizing: border-box;
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
       display: grid;
       gap: 0.75rem;
       width: 100%;

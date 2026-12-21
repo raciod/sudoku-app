@@ -39,6 +39,9 @@ import { Difficulty } from '../../core/models/sudoku.models';
       z-index: 50;
     }
     .overlay-card {
+      box-sizing: border-box;
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
       width: 100%;
       max-width: 400px;
       padding: 1.5rem;

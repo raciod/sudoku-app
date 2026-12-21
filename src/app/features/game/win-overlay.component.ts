@@ -53,6 +53,9 @@ import { Difficulty } from '../../core/models/sudoku.models';
       z-index: 50;
     }
     .overlay-card {
+      box-sizing: border-box;
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
       width: 100%;
       max-width: 420px;
       padding: 1.5rem;
@@ -96,6 +99,17 @@ import { Difficulty } from '../../core/models/sudoku.models';
       margin: 0.2rem 0 0;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+    }
+    /* Phone on its side: four results on one row so the buttons stay visible */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .overlay-card {
+        max-width: 560px;
+        gap: 0.6rem;
+        padding: 1rem;
+      }
+      .summary-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
     }
     .overlay-actions {
       display: grid;

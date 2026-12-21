@@ -199,6 +199,7 @@ import { WinOverlayComponent } from './win-overlay.component';
       border-radius: 9px;
       background: var(--color-surface);
       font-size: clamp(17px, 5.2vw, 25px);
+      line-height: 1; /* a taller line would stretch small cells */
       font-weight: 700;
       color: var(--color-user);
       cursor: pointer;
@@ -258,26 +259,105 @@ import { WinOverlayComponent } from './win-overlay.component';
       background: var(--color-hint-bg);
       color: var(--color-hint-text);
     }
-    /* Phone: 1-9 on one row, Erase and Hint below, and no icons in the top buttons */
-    @media (max-width: 480px) {
+    /* Phone, upright or on its side: small header, 1-9 on one row, big Erase and Hint */
+    @media (max-width: 480px), (orientation: landscape) and (max-height: 500px) {
+      .game-screen {
+        gap: 10px;
+        padding-bottom: 8px;
+      }
+      .status-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        padding: 8px 8px 0;
+      }
+      .status-bar > span {
+        display: grid;
+        padding: 4px 2px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        line-height: 1.25;
+        text-align: center;
+      }
+      .status-bar strong {
+        font-size: 0.95rem;
+      }
+      .game-actions {
+        grid-column: 1 / -1;
+        flex-wrap: nowrap;
+      }
+      .game-actions .btn {
+        padding: 0 10px;
+        white-space: nowrap;
+      }
+      .game-actions .btn app-icon {
+        display: none;
+      }
+      .hint-mark {
+        top: 1px;
+        right: 1px;
+        font-size: 8px;
+      }
+      /* Never taller than the space left between the header and the buttons */
+      .board {
+        max-width: min(480px, 100dvh - 226px);
+        padding: 6px;
+        border-radius: 16px;
+      }
       .controls {
         display: grid;
         grid-template-columns: repeat(18, 1fr);
-        gap: 8px 4px;
+        gap: 6px 3px;
         box-sizing: border-box;
         width: 100%;
+        padding: 0 8px;
       }
       .control {
         grid-column: span 2;
         min-width: 0;
-        min-height: 46px;
+        min-height: 44px;
         padding: 0;
       }
       .control.wide {
         grid-column: span 9;
       }
-      .game-actions .btn app-icon {
-        display: none;
+    }
+    /* Phone on its side: board on the left, everything else on the right */
+    @media (orientation: landscape) and (max-height: 500px) {
+      .game-screen {
+        display: grid;
+        grid-template-columns: auto minmax(0, 420px);
+        justify-content: center;
+        align-content: center;
+        min-height: 100dvh;
+        box-sizing: border-box;
+        padding: 0;
+      }
+      .status-bar {
+        grid-area: 1 / 2;
+        align-self: end;
+      }
+      .board {
+        grid-area: 1 / 1 / 3 / 2;
+        width: calc(100dvh - 12px);
+        max-width: 50vw;
+      }
+      .cell {
+        font-size: clamp(16px, 5.6dvh, 24px);
+      }
+      .controls {
+        grid-area: 2 / 2;
+        align-self: start;
+      }
+    }
+    /* Very narrow phones */
+    @media (max-width: 350px) {
+      .game-actions {
+        gap: 5px;
+      }
+      .game-actions .btn {
+        padding: 0 7px;
+        font-size: 0.82rem;
       }
     }
   `],
