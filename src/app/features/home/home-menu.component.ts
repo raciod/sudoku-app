@@ -156,6 +156,48 @@ import { TopNavComponent } from '../../shared/top-nav.component';
       background: var(--color-related);
       color: var(--text-muted);
       font-size: 0.85rem;
+      text-align: center;
+    }
+    /* Phone: short, wide cards so Start is visible without scrolling */
+    @media (max-width: 480px) {
+      .home-menu {
+        gap: 12px;
+        padding: 12px 16px 20px;
+      }
+      h1 {
+        font-size: 2.2rem;
+      }
+      .difficulty-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .difficulty-card {
+        grid-template-columns: auto 1fr;
+        gap: 2px 14px;
+        padding: 10px 14px;
+      }
+      .tiles {
+        grid-row: span 2;
+        align-self: center;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      .home-menu {
+        gap: 7px;
+        padding: 0 16px 6px;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+      .difficulty-card {
+        gap: 4px;
+        padding: 10px 14px;
+      }
+      .actions {
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        max-width: none;
+      }
     }
   `],
 })

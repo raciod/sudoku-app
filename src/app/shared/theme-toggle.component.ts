@@ -27,6 +27,7 @@ import { IconComponent } from './icon.component';
       display: inline-flex;
     }
     .switch {
+      position: relative;
       width: 52px;
       height: 28px;
       padding: 2px;
@@ -34,6 +35,12 @@ import { IconComponent } from './icon.component';
       border-radius: 999px;
       background: var(--color-related);
       cursor: pointer;
+    }
+    /* Invisible border around the switch: a 44px high target for fingers */
+    .switch::before {
+      position: absolute;
+      inset: -9px -4px;
+      content: '';
     }
     .knob {
       display: grid;

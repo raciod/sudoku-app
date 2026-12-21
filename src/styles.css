@@ -53,7 +53,7 @@
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100dvh; /* dvh = the visible height, without the phone's browser bar */
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
@@ -63,6 +63,7 @@ body {
 
 button {
   font: inherit;
+  touch-action: manipulation; /* fast taps don't zoom the page */
 }
 
 /* ---------- shared building blocks ---------- */
@@ -98,6 +99,17 @@ button {
   font-size: 0.9rem;
 }
 
+@media (max-width: 480px) {
+  .page {
+    gap: 14px;
+    padding: 14px 16px 20px;
+  }
+
+  .page h1 {
+    font-size: 1.4rem;
+  }
+}
+
 /* Times: every digit has the same width, so the timer doesn't jump */
 .mono {
   font-variant-numeric: tabular-nums;
@@ -121,8 +133,11 @@ button {
   cursor: pointer;
 }
 
-.btn:hover:not(:disabled) {
-  border-color: var(--color-primary);
+/* Only with a mouse: on touch screens a hover style stays after the tap */
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    border-color: var(--color-primary);
+  }
 }
 
 .btn:active:not(:disabled) {

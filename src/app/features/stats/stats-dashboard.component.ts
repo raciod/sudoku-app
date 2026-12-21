@@ -87,6 +87,19 @@ import { SavedGamesListComponent } from '../load-game/saved-games-list.component
       height: 100%;
       background: var(--color-user);
     }
+    /* Phone: two cards per row */
+    @media (max-width: 480px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .value {
+        font-size: 1.5rem;
+      }
+    }
   `],
 })
 export class StatsDashboardComponent {
