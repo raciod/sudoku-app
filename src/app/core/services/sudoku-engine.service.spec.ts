@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MAX_HINTS, SudokuEngineService } from './sudoku-engine.service';
+import { MAX_HINTS, MAX_MISTAKES, SudokuEngineService } from './sudoku-engine.service';
 import { SudokuGeneratorService } from './sudoku-generator.service';
 
 describe('SudokuEngineService', () => {
@@ -27,12 +27,12 @@ describe('SudokuEngineService', () => {
     expect(engine.state()!.mistakes).toBe(0);
   });
 
-  it('marks duplicates, counts the mistake, and clears the conflict on erase', () => {
+  it('marks a duplicate as wrong, counts one mistake, and clears it on erase', () => {
     const { row, col } = firstEmpty();
     const duplicate = cells().find((c) => c.value !== 0 && (c.row === row || c.col === col))!;
     engine.setCellValue(row, col, duplicate.value);
     expect(engine.state()!.board[row][col].isInvalid).toBe(true);
-    expect(engine.state()!.board[duplicate.row][duplicate.col].isInvalid).toBe(true);
+    expect(engine.state()!.board[duplicate.row][duplicate.col].isInvalid).toBe(false); // the clue is right
     expect(engine.state()!.mistakes).toBe(1);
 
     engine.setCellValue(row, col, duplicate.value); // same number again: not a new mistake
@@ -40,6 +40,37 @@ describe('SudokuEngineService', () => {
 
     engine.eraseCell(row, col);
     expect(cells().some((c) => c.isInvalid)).toBe(false);
+  });
+
+  it('accepts only one answer in every empty cell', () => {
+    for (const { row, col, solution } of cells().filter((c) => c.value === 0)) {
+      for (let value = 1; value <= 9; value++) {
+        engine.setCellValue(row, col, value);
+        expect(engine.state()!.board[row][col].isInvalid).toBe(value !== solution);
+        engine.restartGame(); // stay under the mistake limit
+      }
+    }
+  });
+
+  it('ends the game at 3 mistakes: no moves, hints or timer until a restart', () => {
+    const [a, b, c, d] = cells().filter((x) => x.value === 0);
+    const wrong = (x: typeof a) => engine.setCellValue(x.row, x.col, (x.solution % 9) + 1);
+    wrong(a);
+    wrong(b);
+    expect(engine.isGameOver()).toBe(false);
+    wrong(c);
+    expect(MAX_MISTAKES).toBe(3);
+    expect(engine.isGameOver()).toBe(true);
+
+    const lost = engine.state();
+    engine.setCellValue(d.row, d.col, d.solution);
+    engine.eraseCell(a.row, a.col);
+    engine.applyHint();
+    engine.tick();
+    expect(engine.state()).toBe(lost); // nothing changed
+
+    engine.restartGame();
+    expect(engine.isGameOver()).toBe(false);
   });
 
   it('gives 3 correct hints per game, then no more', () => {
